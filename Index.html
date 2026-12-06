@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجري العام | تسوق بثقة</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        /* Header & Navbar */
+        header {
+            background-color: #fff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            max-width: 1200px;
+            margin: auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            cursor: pointer;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            padding: 0.6rem 1.2rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-success { background: var(--secondary); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-outline:hover { background: var(--primary); color: #fff; }
+
+        .cart-badge {
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            padding: 2px 7px;
+            font-size: 0.8rem;
+            margin-right: 5px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        /* Views */
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* Hero / Filter */
+        .store-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-box {
+            padding: 0.6rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            width: 300px;
+            max-width: 100%;
+        }
+
+        /* Products Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.2s;
+        }
+
+        .product-card:hover { transform: translateY(-4px); }
+
+        .product-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #e2e8f0;
+        }
+
+        .product-info {
+            padding: 1.2rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-category {
+            font-size: 0.8rem;
+            color: var(--gray);
+            margin-bottom: 0.3rem;
+        }
+
+        .product-title {
+            font-size: 1.15rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-desc {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 1rem;
+            flex-grow: 1;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            padding-top: 0.8rem;
+        }
+
+        .product-price {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Forms & Cards */
+        .card {
+            background: #fff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.4rem; font-weight: 600; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 0.65rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        /* Bank Box */
+        .bank-details-box {
+            background: #eff6ff;
+            border: 1px dashed var(--primary);
+            padding: 1.2rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+
+        .bank-details-box p { margin-bottom: 0.4rem; }
+
+        /* Tables */
+        .table-responsive { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th, td {
+            padding: 0.8rem;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+        th { background: #f1f5f9; }
+
+        /* Admin Tabs */
+        .admin-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: #e2e8f0;
+            color: var(--dark);
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+
+        .status-badge {
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+        .status-pending { background: #fef3c7; color: #b45309; }
+        .status-confirmed { background: #d1fae5; color: #065f46; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 1rem;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 10px;
+            max-width: 450px;
+            width: 100%;
+        }
+
+        .receipt-thumb {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <header>
+        <div class="navbar">
+            <div class="logo" onclick="switchView('store')">🛍️ متجري الشامل</div>
+            <div class="nav-buttons">
+                <button class="btn-outline" onclick="switchView('store')">المتجر</button>
+                <button class="btn-primary" onclick="switchView('cart')">
+                    سلة المشتريات <span class="cart-badge" id="cart-count">0</span>
+                </button>
+                <button class="btn-outline" id="admin-nav-btn" onclick="openAdminAccess()">لوحة التحكم (للمالك)</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- 1. STORE VIEW -->
+        <div id="view-store" class="view active">
+            <div class="store-header">
+                <h2>تصفح أحدث المنتجات</h2>
+                <input type="text" id="search-input" class="search-box" placeholder="ابحث عن منتج..." onkeyup="renderProducts()">
+            </div>
+            <div class="products-grid" id="products-container"></div>
+        </div>
+
+        <!-- 2. CART & BANK TRANSFER CHECKOUT VIEW -->
+        <div id="view-cart" class="view">
+            <h2>سلة المشتريات وإتمام الطلب</h2>
+            <div class="card" id="cart-items-container"></div>
+
+            <div class="card" id="checkout-section" style="display: none;">
+                <h3>بيانات الشحن والدفع عبر التحويل البنكي</h3>
+                
+                <!-- Bank Account Info Display -->
+                <div class="bank-details-box" id="customer-bank-info"></div>
+
+                <form id="order-form" onsubmit="submitOrder(event)">
+                    <div class="form-group">
+                        <label>الاسم الكامل للمشتري *</label>
+                        <input type="text" id="cust-name" required placeholder="أدخل اسمك الكامل">
+                    </div>
+                    <div class="form-group">
+                        <label>رقم الهاتف (واتساب) *</label>
+                        <input type="tel" id="cust-phone" required placeholder="مثال: 0600000000">
+                    </div>
+                    <div class="form-group">
+                        <label>عنوان التوصيل بالكامل *</label>
+                        <textarea id="cust-address" rows="2" required placeholder="المدينة، الحي، رقم المنزل..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>اسم المحوِّل أو رقم العملية البنكية *</label>
+                        <input type="text" id="transfer-ref" required placeholder="اكتب اسم صاحب الحساب الذي تم التحويل منه">
+                    </div>
+                    <div class="form-group">
+                        <label>إرفاق صورة إيصال التحويل البنكي (اختياري / مستحسن)</label>
+                        <input type="file" id="transfer-receipt" accept="image/*">
+                    </div>
+                    <button type="submit" class="btn-success" style="width: 100%; font-size: 1.1rem;">تأكيد الطلب وإرسال الإيصال</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 3. ADMIN DASHBOARD VIEW -->
+        <div id="view-admin" class="view">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2>⚙️ لوحة تحكم مالك المتجر</h2>
+                <button class="btn-danger" onclick="logoutAdmin()">تسجيل خروج من الإدارة</button>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="tab-btn active" onclick="switchAdminTab('orders', this)">الطلبات والتحويلات البنكية</button>
+                <button class="tab-btn" onclick="switchAdminTab('products', this)">إدارة المنتجات</button>
+                <button class="tab-btn" onclick="switchAdminTab('bank', this)">إعدادات الحساب البنكي وكلمة المرور</button>
+            </div>
+
+            <!-- Tab 1: Orders -->
+            <div id="admin-tab-orders" class="admin-section active">
+                <div class="card">
+                    <h3>الطلبات الواردة والتحقق من التحويلات</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>رقم الطلب</th>
+                                    <th>الزبون</th>
+                                    <th>المنتجات</th>
+                                    <th>المبلغ الإجمالي</th>
+                                    <th>بيانات التحويل</th>
+                                    <th>الإيصال</th>
+                                    <th>الحالة</th>
+                                    <th>إجراء</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Manage Products -->
+            <div id="admin-tab-products" class="admin-section">
+                <div class="card">
+                    <h3>إضافة منتج جديد</h3>
+                    <form id="add-product-form" onsubmit="addProduct(event)">
+                        <div class="form-group">
+                            <label>اسم المنتج *</label>
+                            <input type="text" id="prod-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>التصنيف *</label>
+                            <input type="text" id="prod-category" placeholder="إلكترونيات، ملابس، إكسسوارات..." required>
+                        </div>
+                        <div class="form-group">
+                            <label>السعر *</label>
+                            <input type="number" id="prod-price" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label>رابط صورة المنتج (أو اتركه فارغاً لصورة افتراضية)</label>
+                            <input type="url" id="prod-image" placeholder="https://example.com/image.jpg">
+                        </div>
+                        <div class="form-group">
+                            <label>وصف المنتج</label>
+                            <textarea id="prod-desc" rows="2"></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">+ إضافة المنتج للمتجر</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>المنتجات الحالية في المتجر</h3>
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>الصورة</th>
+                                    <th>الاسم</th>
+                                    <th>التصنيف</th>
+                                    <th>السعر</th>
+                                    <th>حذف</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-products-list"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Bank & Security Settings -->
+            <div id="admin-tab-bank" class="admin-section">
+                <div class="card">
+                    <h3>إعدادات الحساب البنكي لاستقبال المدفوعات</h3>
+                    <form onsubmit="saveBankSettings(event)">
+                        <div class="form-group">
+                            <label>اسم البنك</label>
+                            <input type="text" id="set-bank-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>اسم صاحب الحساب (المستفيد)</label>
+                            <input type="text" id="set-account-holder" required>
+                        </div>
+                        <div class="form-group">
+                            <label>رقم الحساب البنكي / RIB / IBAN</label>
+                            <input type="text" id="set-iban" required>
+                        </div>
+                        <div class="form-group">
+                            <label>العملة المعتمدة</label>
+                            <input type="text" id="set-currency" required>
+                        </div>
+                        <div class="form-group">
+                            <label>ملاحظات إضافية للزبون عند التحويل</label>
+                            <input type="text" id="set-bank-note">
+                        </div>
+                        <hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border);">
+                        <div class="form-group">
+                            <label>تغيير كلمة مرور لوحة التحكم</label>
+                            <input type="text" id="set-admin-pass" required>
+                        </div>
+                        <button type="submit" class="btn-success">حفظ الإعدادات</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 1rem;">🔒 دخول مالك المتجر</h3>
+            <p style="font-size: 0.9rem; color: var(--gray); margin-bottom: 1rem;">كلمة المرور الافتراضية هي: <strong>admin123</strong></p>
+            <form onsubmit="verifyAdminLogin(event)">
+                <div class="form-group">
+                    <input type="password" id="admin-password-input" placeholder="أدخل كلمة المرور" required>
+                </div>
+                <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                    <button type="button" class="btn-outline" onclick="closeLoginModal()">إلغاء</button>
+                    <button type="submit" class="btn-primary">دخول</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Receipt Image Preview Modal -->
+    <div id="receipt-modal" class="modal" onclick="this.classList.remove('active')">
+        <div class="modal-content" style="max-width: 600px; text-align: center;">
+            <img id="modal-receipt-img" src="" style="max-width: 100%; max-height: 80vh; border-radius: 6px;">
+        </div>
+    </div>
+
+    <script>
+        // --- INITIAL DATA & STATE ---
+        const defaultProducts = [
+            {
+                id: 1,
+                name: "ساعة ذكية رياضية",
+                category: "إلكترونيات",
+                price: 350,
+                image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=500&q=80",
+                desc: "ساعة ذكية مقاومة للماء مع قياس نبضات القلب وتتبع النشاط الرياضي."
+            },
+            {
+                id: 2,
+                name: "سماعات رأس لاسلكية",
+                category: "صوتيات",
+                price: 280,
+                image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=500&q=80",
+                desc: "صوت نقي وعزل للضوضاء مع بطارية تدوم حتى 20 ساعة."
+            },
+            {
+                id: 3,
+                name: "حقيبة ظهر عصرية",
+                category: "إكسسوارات",
+                price: 190,
+                image: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=500&q=80",
+                desc: "حقيبة متينة ومقاومة للماء مناسبة للعمل والسفر والحاسوب المحمول."
+            }
+        ];
+
+        const defaultBankSettings = {
+            bankName: "البنك الشعبي / التجاري وفا بنك",
+            accountHolder: "محمد العبدلاوي",
+            iban: "007 810 0001234567890123 45",
+            currency: "د.م",
+            note: "يرجى إرسال صورة الإيصال لتأكيد الطلب وشحنه فوراً.",
+            adminPass: "admin123"
+        };
+
+        let products = JSON.parse(localStorage.getItem('store_products')) || defaultProducts;
+        let bankSettings = JSON.parse(localStorage.getItem('store_bank')) || defaultBankSettings;
+        let orders = JSON.parse(localStorage.getItem('store_orders')) || [];
+        let cart = [];
+        let isAdminAuthenticated = sessionStorage.getItem('is_admin') === 'true';
+
+        // Save initial defaults if empty
+        if (!localStorage.getItem('store_products')) localStorage.setItem('store_products', JSON.stringify(products));
+        if (!localStorage.getItem('store_bank')) localStorage.setItem('store_bank', JSON.stringify(bankSettings));
+
+        // --- NAVIGATION ---
+        function switchView(viewName) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById(`view-${viewName}`).classList.add('active');
+
+            if (viewName === 'store') renderProducts();
+            if (viewName === 'cart') renderCart();
+            if (viewName === 'admin') renderAdminDashboard();
+        }
+
+        // --- STOREFRONT FUNCTIONS ---
+        function renderProducts() {
+            const container = document.getElementById('products-container');
+            const query = document.getElementById('search-input').value.toLowerCase();
+            container.innerHTML = '';
+
+            const filtered = products.filter(p => 
+                p.name.toLowerCase().includes(query) || 
+                p.category.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                container.innerHTML = '<p>لا توجد منتجات مطابقة لبحثك.</p>';
+                return;
+            }
+
+            filtered.forEach(p => {
+                const imgUrl = p.image || 'https://via.placeholder.com/400x300?text=Product';
+                container.innerHTML += `
+                    <div class="product-card">
+                        <img src="${imgUrl}" alt="${p.name}" class="product-img">
+                        <div class="product-info">
+                            <span class="product-category">${p.category}</span>
+                            <h3 class="product-title">${p.name}</h3>
+                            <p class="product-desc">${p.desc || ''}</p>
+                            <div class="product-footer">
+                                <span class="product-price">${p.price} ${bankSettings.currency}</span>
+                                <button class="btn-primary" onclick="addToCart(${p.id})">+ أضف للسلة</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // --- CART & CHECKOUT ---
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCartBadge();
+            alert(`تمت إضافة "${product.name}" إلى السلة`);
+        }
+
+        function updateCartBadge() {
+            const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+            document.getElementById('cart-count').innerText = totalQty;
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartBadge();
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-items-container');
+            const checkoutSection = document.getElementById('checkout-section');
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p>سلة المشتريات فارغة حالياً.</p>';
+                checkoutSection.style.display = 'none';
+                return;
+            }
+
+            let total = 0;
+            let html = '<div class="table-responsive"><table><thead><tr><th>المنتج</th><th>السعر</th><th>الكمية</th><th>المجموع</th><th>حذف</th></tr></thead><tbody>';
+
+            cart.forEach(item => {
+                const sub = item.price * item.qty;
+                total += sub;
+                html += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.price} ${bankSettings.currency}</td>
+                        <td>${item.qty}</td>
+                        <td>${sub} ${bankSettings.currency}</td>
+                        <td><button class="btn-danger" style="padding: 4px 10px;" onclick="removeFromCart(${item.id})">X</button></td>
+                    </tr>
+                `;
+            });
+
+            html += `</tbody></table></div>
+                     <h3 style="margin-top: 1rem; text-align: left;">الإجمالي المطلوب تحويله: <span style="color: var(--primary);">${total} ${bankSettings.currency}</span></h3>`;
+            container.innerHTML = html;
+
+            // Show Bank Details
+            document.getElementById('customer-bank-info').innerHTML = `
+                <h4 style="color: var(--primary); margin-bottom: 0.5rem;">🏦 معلومات الحساب البنكي للتحويل:</h4>
+                <p><strong>اسم البنك:</strong> ${bankSettings.bankName}</p>
+                <p><strong>اسم المستفيد:</strong> ${bankSettings.accountHolder}</p>
+                <p><strong>رقم الحساب (RIB / IBAN):</strong> <span style="font-family: monospace; font-size: 1.1rem; background: #fff; padding: 2px 6px; border-radius: 4px;">${bankSettings.iban}</span></p>
+                <p><strong>المبلغ المطلوب:</strong> ${total} ${bankSettings.currency}</p>
+                <p style="font-size: 0.9rem; color: var(--gray); margin-top: 0.5rem;">💡 ${bankSettings.note}</p>
+            `;
+
+            checkoutSection.style.display = 'block';
+        }
+
+        function submitOrder(e) {
+            e.preventDefault();
+            const receiptInput = document.getElementById('transfer-receipt');
+            const file = receiptInput.files[0];
+
+            const processOrder = (receiptDataUrl) => {
+                const total = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+                const newOrder = {
+                    id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+                    date: new Date().toLocaleDateString('ar-MA'),
+                    customerName: document.getElementById('cust-name').value,
+                    phone: document.getElementById('cust-phone').value,
+                    address: document.getElementById('cust-address').value,
+                    transferRef: document.getElementById('transfer-ref').value,
+                    receiptImg: receiptDataUrl || '',
+                    items: cart.map(i => `${i.name} (x${i.qty})`).join('، '),
+                    total: total,
+                    status: 'قيد التحقق من التحويل'
+                };
+
+                orders.unshift(newOrder);
+                localStorage.setItem('store_orders', JSON.stringify(orders));
+
+                cart = [];
+                updateCartBadge();
+                document.getElementById('order-form').reset();
+                alert(`تم استلام طلبك بنجاح! رقم الطلب: ${newOrder.id}\nسيتم التواصل معك فور تأكيد التحويل البنكي.`);
+                switchView('store');
+            };
+
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    processOrder(event.target.result);
+                };
+                reader.readAsDataURL(file);
+            } else {
+                processOrder('');
+            }
+        }
+
+        // --- ADMIN AUTH & DASHBOARD ---
+        function openAdminAccess() {
+            if (isAdminAuthenticated) {
+                switchView('admin');
+            } else {
+                document.getElementById('login-modal').classList.add('active');
+            }
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.remove('active');
+        }
+
+        function verifyAdminLogin(e) {
+            e.preventDefault();
+            const inputPass = document.getElementById('admin-password-input').value;
+            if (inputPass === bankSettings.adminPass) {
+                isAdminAuthenticated = true;
+                sessionStorage.setItem('is_admin', 'true');
+                closeLoginModal();
+                document.getElementById('admin-password-input').value = '';
+                switchView('admin');
+            } else {
+                alert('كلمة المرور غير صحيحة!');
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminAuthenticated = false;
+            sessionStorage.removeItem('is_admin');
+            switchView('store');
+        }
+
+        function switchAdminTab(tabName, btnElement) {
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`admin-tab-${tabName}`).classList.add('active');
+            btnElement.classList.add('active');
+        }
+
+        function renderAdminDashboard() {
+            // 1. Render Orders
+            const ordersList = document.getElementById('admin-orders-list');
+            ordersList.innerHTML = orders.length === 0 ? '<tr><td colspan="8">لا توجد طلبات حتى الآن.</td></tr>' : '';
+            
+            orders.forEach((o, index) => {
+                const isConfirmed = o.status === 'تم تأكيد التحويل';
+                const receiptHtml = o.receiptImg 
+                    ? `<img src="${o.receiptImg}" class="receipt-thumb" onclick="viewReceipt('${o.receiptImg}')" title="انقر للتكبير">` 
+                    : 'بدون صورة';
+
+                ordersList.innerHTML += `
+                    <tr>
+                        <td><strong>${o.id}</strong><br><small>${o.date}</small></td>
+                        <td>${o.customerName}<br><small>${o.phone}</small><br><small>${o.address}</small></td>
+                        <td>${o.items}</td>
+                        <td><strong>${o.total} ${bankSettings.currency}</strong></td>
+                        <td>${o.transferRef}</td>
+                        <td>${receiptHtml}</td>
+                        <td><span class="status-badge ${isConfirmed ? 'status-confirmed' : 'status-pending'}">${o.status}</span></td>
+                        <td>
+                            ${!isConfirmed ? `<button class="btn-success" style="padding: 4px 8px; font-size: 0.8rem;" onclick="confirmOrder(${index})">تأكيد الدفع</button>` : ''}
+                            <button class="btn-danger" style="padding: 4px 8px; font-size: 0.8rem; margin-top: 4px;" onclick="deleteOrder(${index})">حذف</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // 2. Render Admin Products
+            const prodList = document.getElementById('admin-products-list');
+            prodList.innerHTML = '';
+            products.forEach(p => {
+                prodList.innerHTML += `
+                    <tr>
+                        <td><img src="${p.image || 'https://via.placeholder.com/50'}" width="50" height="50" style="object-fit: cover; border-radius: 4px;"></td>
+                        <td>${p.name}</td>
+                        <td>${p.category}</td>
+                        <td>${p.price} ${bankSettings.currency}</td>
+                        <td><button class="btn-danger" style="padding: 4px 10px;" onclick="deleteProduct(${p.id})">حذف</button></td>
+                    </tr>
+                `;
+            });
+
+            // 3. Populate Bank Settings Form
+            document.getElementById('set-bank-name').value = bankSettings.bankName;
+            document.getElementById('set-account-holder').value = bankSettings.accountHolder;
+            document.getElementById('set-iban').value = bankSettings.iban;
+            document.getElementById('set-currency').value = bankSettings.currency;
+            document.getElementById('set-bank-note').value = bankSettings.note;
+            document.getElementById('set-admin-pass').value = bankSettings.adminPass;
+        }
+
+        function addProduct(e) {
+            e.preventDefault();
+            const newProd = {
+                id: Date.now(),
+                name: document.getElementById('prod-name').value,
+                category: document.getElementById('prod-category').value,
+                price: parseFloat(document.getElementById('prod-price').value),
+                image: document.getElementById('prod-image').value,
+                desc: document.getElementById('prod-desc').value
+            };
+
+            products.unshift(newProd);
+            localStorage.setItem('store_products', JSON.stringify(products));
+            document.getElementById('add-product-form').reset();
+            renderAdminDashboard();
+            alert('تمت إضافة المنتج بنجاح!');
+        }
+
+        function deleteProduct(id) {
+            if (confirm('هل أنت متأكد من حذف هذا المنتج؟')) {
+                products = products.filter(p => p.id !== id);
+                localStorage.setItem('store_products', JSON.stringify(products));
+                renderAdminDashboard();
+            }
+        }
+
+        function confirmOrder(index) {
+            orders[index].status = 'تم تأكيد التحويل';
+            localStorage.setItem('store_orders', JSON.stringify(orders));
+            renderAdminDashboard();
+        }
+
+        function deleteOrder(index) {
+            if (confirm('حذف سجل هذا الطلب؟')) {
+                orders.splice(index, 1);
+                localStorage.setItem('store_orders', JSON.stringify(orders));
+                renderAdminDashboard();
+            }
+        }
+
+        function saveBankSettings(e) {
+            e.preventDefault();
+            bankSettings = {
+                bankName: document.getElementById('set-bank-name').value,
+                accountHolder: document.getElementById('set-account-holder').value,
+                iban: document.getElementById('set-iban').value,
+                currency: document.getElementById('set-currency').value,
+                note: document.getElementById('set-bank-note').value,
+                adminPass: document.getElementById('set-admin-pass').value
+            };
+            localStorage.setItem('store_bank', JSON.stringify(bankSettings));
+            alert('تم حفظ إعدادات الحساب البنكي وكلمة المرور بنجاح!');
+        }
+
+        function viewReceipt(imgSrc) {
+            document.getElementById('modal-receipt-img').src = imgSrc;
+            document.getElementById('receipt-modal').classList.add('active');
+        }
+
+        // Initial Render
+        renderProducts();
+    </script>
+</body>
+</html>
